@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Dirt Outlaw · Late Model Racing</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0d14'/%3E%3Cpath d='M3 25 11 7h7l-8 18zm11 0 8-18h7l-8 18z' fill='%23ffbf18'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="game.css">
+</head>
+<body data-mode="menu">
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <defs>
+    <symbol id="left" viewBox="0 0 24 24"><path d="m15 4-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3.2"/></symbol>
+    <symbol id="right" viewBox="0 0 24 24"><path d="m9 4 8 8-8 8" fill="none" stroke="currentColor" stroke-width="3.2"/></symbol>
+    <symbol id="speaker" viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2z"/><path d="M15 8q4 4 0 8m3-11q7 7 0 14" stroke="currentColor" stroke-width="2.1" fill="none"/></symbol>
+    <symbol id="silent" viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2z"/><path d="m16 9 6 6m0-6-6 6" stroke="currentColor" stroke-width="2.1" fill="none"/></symbol>
+    <symbol id="playicon" viewBox="0 0 24 24"><path d="M6 3v18l14-9z"/></symbol>
+    <symbol id="pauseicon" viewBox="0 0 24 24"><path d="M5 4h5v16H5zm9 0h5v16h-5z"/></symbol>
+    <symbol id="flag" viewBox="0 0 28 24"><path d="M4 22 9 2M8 3h17l-3.3 12h-17" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M8 3h4l-1 4H7zm8 0h4l-1 4h-4zm-5 4h4l-1 4h-4zm8 0h4l-1 4h-4zM6 11h4l-1 4H5zm8 0h4l-1 4h-4z"/></symbol>
+    <symbol id="closeicon" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5" stroke="currentColor" stroke-width="2.6" fill="none"/></symbol>
+  </defs>
+</svg>
+<canvas id="view" aria-label="3D dirt oval race"></canvas>
+<div id="shade"></div>
+<main id="menu">
+  <header>
+    <h1 aria-label="Dirt Outlaw"><span>DIRT<i></i></span><strong>OUTLAW</strong></h1>
+    <div class="subtitle">Late Model Racing</div>
+  </header>
+  <div id="choices">
+    <div class="option">
+      <div class="choice"><small>Track <span id="trackIndex"></span></small><b id="trackName"></b></div>
+      <button id="trackPrev" aria-label="Previous track"><svg><use href="#left"/></svg></button><button id="trackNext" aria-label="Next track"><svg><use href="#right"/></svg></button>
+    </div>
+    <div class="option">
+      <div class="choice"><small>Car <span id="carIndex"></span></small><b id="carName"></b></div>
+      <button id="carPrev" aria-label="Previous car"><svg><use href="#left"/></svg></button><button id="carNext" aria-label="Next car"><svg><use href="#right"/></svg></button>
+    </div>
+    <button id="play" class="primary"><svg><use href="#playicon"/></svg>PLAY</button>
+  </div>
+</main>
+<div id="raceinfo"><svg><use href="#flag"/></svg>5 Laps <em></em>8 Drivers</div>
+<div id="hud" hidden>
+  <div class="scores">
+    <div><small>POS</small><b id="place">8</b><span> / 8</span></div>
+    <div><small>LAP</small><b id="lap">1</b><span> / 5</span></div>
+    <div id="clock"><small>Lap time</small><b id="time">0:00.000</b></div>
+  </div>
+  <canvas id="radar" width="326" height="208" aria-label="Track positions"></canvas>
+  <div id="message"></div>
+  <div class="pair steering">
+    <button data-drive="left" aria-label="Steer left"><svg><use href="#left"/></svg><kbd>A</kbd></button>
+    <button data-drive="right" aria-label="Steer right"><svg><use href="#right"/></svg><kbd>D</kbd></button>
+  </div>
+  <div class="pair pedals">
+    <button data-drive="brake">BRAKE<kbd>S</kbd></button>
+    <button data-drive="gas">GAS<kbd>W</kbd></button>
+  </div>
+  <div id="gauge">
+    <div id="slide">DRIFT</div>
+    <b id="mph">0</b><small id="speedUnit">MPH</small>
+    <div class="meter"><div id="rev"></div></div>
+  </div>
+</div>
+<nav>
+  <button class="utility" id="sound" aria-label="Sound settings"><svg><use id="audioIcon" href="#speaker"/></svg><span>Sound</span></button>
+  <button class="utility" id="pause" aria-label="Pause race" hidden><svg><use href="#pauseicon"/></svg></button>
+</nav>
+<div id="overlay" hidden>
+  <section id="settings" class="dialog" role="dialog" aria-modal="true" aria-label="Sound settings" hidden>
+    <button class="close" id="closeSound" aria-label="Close sound settings"><svg><use href="#closeicon"/></svg></button>
+    <h2>Sound</h2>
+    <label class="setting">Audio <button id="mute" aria-pressed="true">ON</button></label>
+    <div class="sound-levels">
+      <label>Engine <output id="engLevel"></output><input id="engine" type="range" min="0" max="100" step="1"></label>
+      <label>Other cars <output id="aiLevel"></output><input id="others" type="range" min="0" max="100" step="1"></label>
+      <label>Sound effects <output id="effectsLevel"></output><input id="effects" type="range" min="0" max="100" step="1"></label>
+      <label>Music <output id="musicLevel"></output><input id="music" type="range" min="0" max="100" step="1"></label>
+    </div>
+    <button id="save" class="primary">Done</button>
+  </section>
+  <section id="pausePanel" class="dialog" role="dialog" aria-modal="true" aria-label="Race paused" hidden>
+    <h2>Paused</h2>
+    <div class="advice">Tap the brake as you turn in to kick the rear out. Countersteer to straighten up.</div>
+    <button id="resume" class="primary">Resume</button>
+    <button id="restart" class="secondary">Restart race</button>
+    <button id="quit" class="secondary">Main menu</button>
+  </section>
+  <section id="finish" class="dialog" role="dialog" aria-modal="true" aria-label="Race results" hidden>
+    <small id="finishedTrack"></small>
+    <h2 id="result"></h2>
+    <div class="results"><div><small>Race time</small><b id="totalTime"></b></div><div><small>Best lap</small><b id="fastest"></b></div></div>
+    <button id="replay" class="primary">Race again</button>
+    <button id="back" class="secondary">Main menu</button>
+  </section>
+</div>
+<div id="loading"><div>DIRT <strong>OUTLAW</strong></div><small id="loadText">Loading speedway</small></div>
+<script src="vendor/three.min.js"></script>
+<script src="art/surfaces.js"></script>
+<script src="art/race-sounds.js"></script>
+<script src="race.js"></script>
+<script src="race-audio.js"></script>
+<script src="models.js"></script>
+<script src="speedway.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
